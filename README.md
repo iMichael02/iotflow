@@ -54,9 +54,9 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
           ▼                  ▼                  ▼
 
      IoT Gateway       Stream Processor     Data Pipeline
-     TypeScript        TypeScript today     Python
-     [built]           (Java planned)       [planned]
-          ▲            [partial]
+     TypeScript        Java (Spring Boot)   Python
+     [built]           [built]              [planned]
+          ▲
           │
          MQTT
           │
@@ -71,7 +71,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
    Gateway ──► Bronze  (MinIO)      [built]   raw { manifest, payload }
    Gateway ──► PostgreSQL           [built]   devices + parsed telemetry
    Gateway ──► Kafka ──► Alerting   [built]   hot path, threshold alerts (T-04)
-   Gateway ──► Kafka ──► Stream Processor ──► Silver (MinIO, Parquet)   [built] validated, normalized (T-07)
+   Gateway ──► Kafka ──► Stream Processor ──► Silver (MinIO, Parquet)   [built] validated, normalized (T-07, T-08)
    Data Pipeline    ──► Gold        [planned] aggregated, business-ready
 ```
 
@@ -80,7 +80,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
 | IoT Gateway (MQTT to Bronze and PostgreSQL, manifest validation) | `apps/gateway` | Built |
 | Device Simulator (temperature/humidity over MQTT) | `devices/simulator` | Built |
 | Shared data contracts and manifest | `packages/shared` | Built |
-| Stream Processor (Bronze to Silver) | `apps/stream-processor` | Built (T-07); Parquet output verified with a mocked S3 client, not yet against live Kafka/MinIO |
+| Stream Processor (Bronze to Silver, Java and Spring Boot) | `apps/stream-processor` | Built (T-07, T-08) |
 | Hot-path Alerting (Kafka consumer, threshold rules, console/webhook notifiers) | `apps/alerting` | Built; not yet run against live Kafka |
 | Kafka, MinIO, Mosquitto, PostgreSQL | `infrastructure/` | Built |
 | Device, Alert and Analytics services (gRPC) | not yet created | Planned |
@@ -128,6 +128,7 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
 
 - [pnpm](https://pnpm.io/) (version 11.23.0+)
 - Docker/Kubernetes (for local Kafka and MinIO instances)
+- JDK 21 (for the stream processor; Maven is downloaded by its wrapper)
 
 ### Running the Project
 
@@ -139,7 +140,19 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
     ```bash
     pnpm dev:gateway
     ```
-3. **Build the workspace:**
+3. **Run the stream processor** (configuration: `apps/stream-processor/.env.example`):
+    ```bash
+    pnpm dev:stream-processor
+    ```
+4. **Build the workspace:**
     ```bash
     pnpm -r build
     ```
+5. **Build and test the stream processor** (needs no running infrastructure):
+    ```bash
+    pnpm --filter @iotflow/stream-processor test
+    ```
+
+### Changing the telemetry contract
+
+The contract lives in `packages/shared`, and the stream processor implements it again in Java. The fixtures in `packages/shared/fixtures/silver-contract.json` run against both, so a new device type or schema version needs a fixture there and a matching change in `EventTransformer`.
