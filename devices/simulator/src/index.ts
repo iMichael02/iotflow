@@ -1,7 +1,6 @@
 import "dotenv/config";
 import mqtt from "mqtt";
-import type { DeviceType } from "@iotflow/shared/src/registry";
-import { buildManifest } from "@iotflow/shared/src/manifest";
+import { buildManifest, type DeviceType } from "@iotflow/shared";
 
 const mqttBrokerUrl = process.env.MQTT_BROKER_URL ?? "mqtt://localhost:1883";
 const deviceId = process.env.DEVICE_ID ?? "sim-temp-humidity-001";

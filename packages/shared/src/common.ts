@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ManifestSchema } from "./manifest";
+import { ManifestSchema } from "./manifest.js";
 
 export const GatewayEventBaseSchema = z.object({
     deviceId: z.string().min(1),

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { DeviceSchemas, type DeviceType } from "./registry";
+import { DeviceSchemas, type DeviceType } from "./registry.js";
 
 export const CURRENT_SCHEMA_VERSION = "1.0.0";
 export const SUPPORTED_SCHEMA_VERSIONS: readonly string[] = [

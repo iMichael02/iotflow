@@ -4,10 +4,11 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "tsx watch src/index.ts",
-        "start": "node dist/index.js",
+        "dev": "tsx watch --conditions=@iotflow/source src/index.ts",
+        "start": "node dist/src/index.js",
         "build": "tsc",
         "typecheck": "tsc --noEmit",
+        "postinstall": "prisma generate",
         "prisma:generate": "prisma generate",
         "prisma:migrate": "prisma migrate dev",
         "prisma:studio": "prisma studio"
@@ -21,12 +22,12 @@
         "kafkajs": "^2.2.4",
         "mqtt": "^5.15.0",
         "pg": "^8.23.0",
+        "prisma": "^7.9.1",
         "uuid": "^14.0.0"
     },
     "devDependencies": {
         "@types/node": "^26.0.0",
         "@types/pg": "^8.23.1",
-        "prisma": "^7.9.1",
         "tsx": "^4.23.0",
         "typescript": "^7.0.0"
     }

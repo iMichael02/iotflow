@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "build": "tsc",
-        "dev": "tsx watch src/index.ts",
+        "dev": "tsx watch --conditions=@iotflow/source src/index.ts",
         "start": "node dist/index.js",
         "test": "vitest run",
         "typecheck": "tsc --noEmit"
