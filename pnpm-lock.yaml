@@ -282,6 +282,9 @@ importers:
       typescript:
         specifier: ^7.0.0
         version: 7.0.2
+      vitest:
+        specifier: ^1.4.0
+        version: 1.6.1(@types/node@26.2.0)
 
   apps/stream-processor: {}
 

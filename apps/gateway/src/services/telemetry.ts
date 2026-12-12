@@ -39,7 +39,8 @@ export const saveTelemetry = async (event: ParsedGatewayEvent, rawPayload: strin
     } = data as any;
 
     // 1. Save to Bronze Layer (MinIO)
-    const objectKey = `bronze/${deviceId}/${recordedAt}/${Date.now()}.json`;
+    // The key keeps the receive time, which is not part of the device payload.
+    const objectKey = `bronze/${deviceId}/${recordedAt}/${Date.parse(receivedAt)}.json`;
 
     try {
         await s3Client.send(
