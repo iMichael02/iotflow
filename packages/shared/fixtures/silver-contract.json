@@ -1,0 +1,418 @@
+{
+    "events": [
+        {
+            "name": "temperature_humidity event",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":22.5,\"humidity\":45},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"9d215ebc98d964a8b4bd721ddcfd389f87a571cd196ceaadd2333d75247e392d\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "temperature_humidity",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": 22.5,
+                "humidity": 45,
+                "detected": null,
+                "state": null,
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "motion event with a false reading",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"motion\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"detected\":false},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"motion\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"2fa5f33c56a3df6dd6d4689666113b850c23ad0e7585d0cf5633f89cccbb14e6\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "motion",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": false,
+                "state": null,
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "door event",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "door",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": null,
+                "state": "open",
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "power_meter event with zero readings",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"power_meter\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"voltage\":0,\"current\":0,\"watts\":0},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"power_meter\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"857183c33da7d01dafe064e23e0ab8caee35946514997fb55017fd729e30099f\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "power_meter",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": null,
+                "state": null,
+                "voltage": 0,
+                "current": 0,
+                "watts": 0
+            }
+        },
+        {
+            "name": "event without a manifest",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":22.5,\"humidity\":45}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "temperature_humidity",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": 22.5,
+                "humidity": 45,
+                "detected": null,
+                "state": null,
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "manifest without an integrity block",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\"}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "door",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": null,
+                "state": "open",
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "numbers JavaScript prints differently from how they were sent",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"power_meter\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"voltage\": 230.0, \"watts\": 1e21, \"current\": 1.50E-7},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"power_meter\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"42add0a96939435e687e2dd745bc914f076990c55b29671917ebcef2a9853513\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "power_meter",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": null,
+                "state": null,
+                "voltage": 230,
+                "current": 1.5e-7,
+                "watts": 1e+21
+            }
+        },
+        {
+            "name": "measurement outside the device schema is dropped but covered by the checksum",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"closed\",\"voltage\":5,\"nested\":{\"b\":[1,{\"z\":null,\"a\":\"é\"}],\"a\":true}},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"98d8daf4616e1e55a6025a8dfa39657b10b9149acc0d56409edf6eea1b48f03a\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "door",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T08:00:00.000Z",
+                "receivedAt": "2026-11-03T08:00:00.120Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": null,
+                "state": "closed",
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "timestamps without seconds and with sub-millisecond precision",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T23:59Z\",\"receivedAt\":\"2026-11-04T00:00:00.1239999Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T23:59Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": {
+                "deviceId": "dev-1",
+                "deviceType": "door",
+                "schemaVersion": "1.0.0",
+                "timestamp": "2026-11-03T23:59Z",
+                "receivedAt": "2026-11-04T00:00:00.1239999Z",
+                "temperature": null,
+                "humidity": null,
+                "detected": null,
+                "state": "open",
+                "voltage": null,
+                "current": null,
+                "watts": null
+            }
+        },
+        {
+            "name": "malformed JSON",
+            "message": "{not json",
+            "record": null
+        },
+        {
+            "name": "trailing content after the event",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"}} {}",
+            "record": null
+        },
+        {
+            "name": "empty message",
+            "message": "",
+            "record": null
+        },
+        {
+            "name": "null event",
+            "message": "null",
+            "record": null
+        },
+        {
+            "name": "unsupported manifest schema version",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"9.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "checksum mismatch",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"closed\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "manifest deviceId differs from the event",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-2\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "manifest deviceType differs from the event",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"motion\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "manifest recordedAt differs from the event",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.120Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "null manifest",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":null}",
+            "record": null
+        },
+        {
+            "name": "null integrity block",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":null}}",
+            "record": null
+        },
+        {
+            "name": "unknown checksum algorithm",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"md5\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "unsupported device type",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"toaster\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"toaster\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "device type named like an Object.prototype member",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"toString\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"toString\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}}}",
+            "record": null
+        },
+        {
+            "name": "missing data",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\"}",
+            "record": null
+        },
+        {
+            "name": "data is an array",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":[],\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\"}}}",
+            "record": null
+        },
+        {
+            "name": "missing measurement",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":20},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"fdffdc970e5f03db64b0dbe99a88575d657cb8a9c1b6d6086ceebecf79d8df4e\"}}}",
+            "record": null
+        },
+        {
+            "name": "null measurement",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":null,\"humidity\":45},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"02028a64d1da90594f708c9e4d6802dbbbc9517510e212d8443a97225cc9484c\"}}}",
+            "record": null
+        },
+        {
+            "name": "measurement with the wrong type",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":\"20\",\"humidity\":45},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"6ae9c5772e696daf954caf3836cc53adb8bccc9e143efe2d0a7cc222752375aa\"}}}",
+            "record": null
+        },
+        {
+            "name": "non-finite measurement",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":1e400,\"humidity\":45}}",
+            "record": null
+        },
+        {
+            "name": "humidity above 100",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":20,\"humidity\":100.1},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"0c4dc7a6c5559151879dd9ad4e938449da16c8af1e3e6243ea94f6c3b35d91a1\"}}}",
+            "record": null
+        },
+        {
+            "name": "humidity below 0",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"temperature\":20,\"humidity\":-0.1},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"temperature_humidity\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f96a07091ecf4dbd683c1cb65b036a2f124a526964c887d029a044c81d0f70f5\"}}}",
+            "record": null
+        },
+        {
+            "name": "negative power reading",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"power_meter\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"voltage\":230,\"current\":-1,\"watts\":230},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"power_meter\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"18072f5ca09a34af3b093d19e18dabc8c8dac198c289a787361fce7cca30c121\"}}}",
+            "record": null
+        },
+        {
+            "name": "unknown door state",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"ajar\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"4a1c1bc99634d8245271a1fd0e13a8483b95cec5e414221bf00b218515bd408d\"}}}",
+            "record": null
+        },
+        {
+            "name": "empty deviceId",
+            "message": "{\"deviceId\":\"\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "missing topic",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "impossible calendar date",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-02-29T08:00:00Z\",\"receivedAt\":\"2026-11-03T08:00:00.120Z\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-02-29T08:00:00Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        },
+        {
+            "name": "timestamp with an offset instead of Z",
+            "message": "{\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"receivedAt\":\"2026-11-03T08:00:00+00:00\",\"topic\":\"iotflow/devices/dev-1/telemetry\",\"data\":{\"state\":\"open\"},\"manifest\":{\"schemaVersion\":\"1.0.0\",\"deviceId\":\"dev-1\",\"deviceType\":\"door\",\"recordedAt\":\"2026-11-03T08:00:00.000Z\",\"integrity\":{\"algorithm\":\"sha256\",\"checksum\":\"f84509a77aa28abf2c48ebbbeeaf7e2ea3838bf33dd41a4d4ebcd6235a9a2684\"}}}",
+            "record": null
+        }
+    ],
+    "checksums": [
+        {
+            "name": "integer written as a decimal",
+            "json": "21.0",
+            "checksum": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443"
+        },
+        {
+            "name": "negative zero",
+            "json": "-0.0",
+            "checksum": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        },
+        {
+            "name": "decimal",
+            "json": "0.1",
+            "checksum": "14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+        },
+        {
+            "name": "long decimal",
+            "json": "229.80000000000001",
+            "checksum": "91e99580efc336527522bb3e3ea64d23e76324376eb3e24481f954e177899cc5"
+        },
+        {
+            "name": "largest number printed without an exponent",
+            "json": "123456789012345680000",
+            "checksum": "725abf175290195635e55a971cf88e02a46d6d56e964ec2d8bc47614b9559062"
+        },
+        {
+            "name": "smallest number printed with a positive exponent",
+            "json": "1e21",
+            "checksum": "241c4643fa70b1dcde1205b71be4e3bebb17e9f880c8e1a33d0ead6c27271d3c"
+        },
+        {
+            "name": "exponent with several digits",
+            "json": "1.2345e+300",
+            "checksum": "fd7e61b77176e351e834a4649135380b3b5d4bc713c7a8bfaea4015e31157ffa"
+        },
+        {
+            "name": "small number printed without an exponent",
+            "json": "0.0000012",
+            "checksum": "d17f2be2b3107a50fd28fbb02533334a2146e8b08e5f84b34ca448bbcdab1d2b"
+        },
+        {
+            "name": "small number printed with an exponent",
+            "json": "1.2e-7",
+            "checksum": "7944316ca5bf5a5ef6d7df222716b04b42380361f87d79c913b9fbb41b5d62cb"
+        },
+        {
+            "name": "integer beyond double precision",
+            "json": "9007199254740993",
+            "checksum": "c681da39d7273a6a24c15c9cac3a75526ff2ecf8ba4ee60346a0c70c8163bdb2"
+        },
+        {
+            "name": "halfway decimal",
+            "json": "1e23",
+            "checksum": "0b1af6b73e932475817f8eb620deecf21ad7570df3400a23db5c79a9001597f7"
+        },
+        {
+            "name": "smallest double",
+            "json": "5e-324",
+            "checksum": "c46e7ca1be4c8734f373a56530787288fa2058d73d07855e9247e949f811a42a"
+        },
+        {
+            "name": "largest double",
+            "json": "1.7976931348623157e308",
+            "checksum": "c2784e1abd6317452708f3fbf9641c16b959561bc621a1d408c23a20aa2cb585"
+        },
+        {
+            "name": "overflow becomes null",
+            "json": "1e400",
+            "checksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+            "name": "integer overflow becomes null",
+            "json": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "checksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        },
+        {
+            "name": "literals",
+            "json": "[null,true,false,[],{}]",
+            "checksum": "b6d3640884df96f1be412df184414d6627f390a11ef3ad9291cdfa68573864e3"
+        },
+        {
+            "name": "nested objects are sorted, arrays are not",
+            "json": "{\"b\":[3,1,{\"d\":1,\"c\":2}],\"a\":{\"z\":1,\"y\":{\"k\":0,\"j\":0}}}",
+            "checksum": "837b012242861a7a442ce379d8a2e02904330ef9fa007900edb50a5ad4607a50"
+        },
+        {
+            "name": "keys sort by UTF-16 code unit",
+            "json": "{\"é\":1,\"z\":2,\"Z\":3,\"\\ud83d\\ude00\":4,\"\\uffff\":5,\"\":6}",
+            "checksum": "96df7d696385ff54f2bc1afc1041945fa40a2e4b0d6a821871f7cbb2ace9a6fc"
+        },
+        {
+            "name": "integer-like keys come first, in numeric order",
+            "json": "{\"b\":1,\"10\":2,\"9\":3,\"01\":4,\"-1\":5,\"4294967294\":6,\"4294967295\":7,\"0\":8}",
+            "checksum": "0cafab545c9948f4d929a4e9e61e6ffd07e4023a7f5e2aa06b64578125d45351"
+        },
+        {
+            "name": "duplicate keys keep the last value",
+            "json": "{\"a\":1,\"a\":2}",
+            "checksum": "7e8059f495589fcd981232cc11d00b00da3802c01d688fa1cf1f6bed6e5bb33c"
+        },
+        {
+            "name": "string escapes",
+            "json": "\"\\u0000\\b\\t\\n\\u000b\\f\\r\\u001f\\\"\\\\\\/\\u007f\\u2028<é\\ud83d\\ude00\"",
+            "checksum": "e5453244e55f3f7f1f8189e2ead885bfc25c5564629c90fa6443bf68e1a889de"
+        },
+        {
+            "name": "lone surrogates",
+            "json": "\"\\ud83d x \\ude00\"",
+            "checksum": "ccc768f08847746992aad12db73775dee392f7d2338740747b7286b8e428ab60"
+        }
+    ]
+}

@@ -2,26 +2,10 @@
     "name": "@iotflow/stream-processor",
     "version": "0.1.0",
     "private": true,
-    "type": "module",
     "scripts": {
-        "build": "tsc",
-        "dev": "tsx watch src/index.ts",
-        "start": "node dist/index.js",
-        "test": "vitest run",
-        "typecheck": "tsc --noEmit"
-    },
-    "dependencies": {
-        "@aws-sdk/client-s3": "^3.1127.0",
-        "@dsnp/parquetjs": "^1.9.4",
-        "@iotflow/shared": "workspace:*",
-        "dotenv": "^17.4.0",
-        "kafkajs": "^2.2.4",
-        "zod": "^4.4.0"
-    },
-    "devDependencies": {
-        "@types/node": "^26.0.0",
-        "tsx": "^4.23.0",
-        "typescript": "^7.0.0",
-        "vitest": "^1.4.0"
+        "build": "./mvnw -B -q package -DskipTests",
+        "dev": "./mvnw -q spring-boot:run",
+        "start": "java -jar target/stream-processor-0.1.0.jar",
+        "test": "./mvnw -B verify"
     }
 }
