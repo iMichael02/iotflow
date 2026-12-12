@@ -55,7 +55,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
 
      IoT Gateway       Stream Processor     Data Pipeline
      TypeScript        Java (Spring Boot)   Python
-     [built]           [built]              [planned]
+     [built]           [built]              [partial]
           ▲
           │
          MQTT
@@ -72,7 +72,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
    Gateway ──► PostgreSQL           [built]   devices + parsed telemetry
    Gateway ──► Kafka ──► Alerting   [built]   hot path, threshold alerts (T-04)
    Gateway ──► Kafka ──► Stream Processor ──► Silver (MinIO, Parquet)   [built] validated, normalized (T-07, T-08)
-   Data Pipeline    ──► Gold        [planned] aggregated, business-ready
+   Silver ──► Data Pipeline ──► Gold (MinIO, Parquet)   [built] hourly aggregates per device (T-10)
 ```
 
 | Component | Location | Status |
@@ -85,7 +85,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
 | Kafka, MinIO, Mosquitto, PostgreSQL | `infrastructure/` | Built |
 | Device, Alert and Analytics services (gRPC) | not yet created | Planned |
 | GraphQL BFF and React client | not yet created | Planned |
-| Data Pipeline (Gold aggregation, batch analytics) | not yet created | Planned |
+| Data Pipeline (Silver to Gold aggregation, Python) | `apps/data-pipeline` | Built (T-10); batch analytics planned (T-06) |
 
 ## 📊 Data Strategy: Manifest-based Self-Description
 
@@ -129,6 +129,7 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
 - [pnpm](https://pnpm.io/) (version 11.23.0+)
 - Docker/Kubernetes (for local Kafka and MinIO instances)
 - JDK 21 (for the stream processor; Maven is downloaded by its wrapper)
+- [uv](https://docs.astral.sh/uv/) (for the data pipeline; it installs Python and the dependencies)
 
 ### Running the Project
 
@@ -144,15 +145,27 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
     ```bash
     pnpm dev:stream-processor
     ```
-4. **Build the workspace:**
+4. **Aggregate a day of Silver data into Gold** (configuration: `apps/data-pipeline/.env.example`):
+    ```bash
+    pnpm aggregate:gold 2026-11-03
+    ```
+    Without a date it aggregates yesterday (UTC). Running a day again replaces its output, which also picks up late events.
+5. **Build the workspace:**
     ```bash
     pnpm -r build
     ```
-5. **Build and test the stream processor** (needs no running infrastructure):
+6. **Test the stream processor and the data pipeline** (needs no running infrastructure):
     ```bash
     pnpm --filter @iotflow/stream-processor test
+    pnpm --filter @iotflow/data-pipeline test
     ```
+
+### Tracing Gold back to its source
+
+Each Gold file lists the Silver objects it was built from, in the `iotflow.manifest` entry of its Parquet metadata. Within those objects, a Gold record's readings are the ones with its `deviceId` and a `timestamp` inside its hour. The original messages are in the Bronze bucket under `bronze/{deviceId}/{recordedAt}/`.
 
 ### Changing the telemetry contract
 
 The contract lives in `packages/shared`, and the stream processor implements it again in Java. The fixtures in `packages/shared/fixtures/silver-contract.json` run against both, so a new device type or schema version needs a fixture there and a matching change in `EventTransformer`.
+
+The Gold schema works the same way: `TelemetryHourlySchema` and `fixtures/gold-contract.json` in `packages/shared`, implemented in Python by `aggregation.py`.

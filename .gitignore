@@ -3,3 +3,5 @@
 .env
 *.log
 target/
+.venv/
+__pycache__/

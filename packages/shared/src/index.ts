@@ -3,6 +3,7 @@ import { buildManifest, verifyManifest } from "./manifest";
 import { DeviceSchemas, DeviceType } from "./registry";
 
 export * from "./alert";
+export * from "./gold";
 export * from "./manifest";
 export * from "./registry";
 export * from "./silver";

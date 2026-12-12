@@ -1,0 +1,9 @@
+{
+    "name": "@iotflow/data-pipeline",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "start": "uv run --no-dev python -m data_pipeline",
+        "test": "uv run pytest"
+    }
+}
