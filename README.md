@@ -47,7 +47,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
 
                              ▲
                              │
-                           Kafka  [infra built, not yet wired to the gateway]
+                           Kafka  [built]
                              │
           ┌──────────────────┼──────────────────┐
           │                  │                  │
@@ -165,7 +165,7 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
 
 ### Tracing Gold back to its source
 
-Each Gold file lists the Silver objects it was built from, in the `iotflow.manifest` entry of its Parquet metadata. Within those objects, a Gold record's readings are the ones with its `deviceId` and a `timestamp` inside its hour. The original messages are in the Bronze bucket under `bronze/{deviceId}/{recordedAt}/`.
+Each Gold file lists the Silver objects it was built from, in the `iotflow.manifest` entry of its Parquet metadata. Within those objects, a Gold record's readings are the ones with its `deviceId` and a `timestamp` inside its hour. The original messages are in the Bronze bucket under `bronze/{deviceId}/{recordedAt}/`, named by the time the gateway received them (Unix milliseconds).
 
 ### Changing the telemetry contract
 

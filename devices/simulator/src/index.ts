@@ -23,8 +23,6 @@ const buildPayload = () => {
         deviceId,
         deviceType,
         recordedAt: now,
-        receivedAt: now,
-        topic,
         manifest: buildManifest({ deviceId, deviceType, recordedAt: now, data }),
         data,
     };

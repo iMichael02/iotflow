@@ -1,9 +1,8 @@
 import mqtt from "mqtt";
 import { randomUUID } from "crypto";
 
-import { parseGatewayEvent } from "@iotflow/shared";
-
 import { config } from "./config.js";
+import { receiveEvent } from "./lib/receive.js";
 import { saveTelemetry, ensureBronzeBucket } from "./services/telemetry.js";
 import { connectKafka, publishTelemetry, disconnectKafka } from "./services/kafka.js";
 import { prisma } from "./lib/prisma.js";
@@ -60,14 +59,14 @@ const connectMqtt = () => {
 };
 
 const handleMessage = async (topic: string, message: Buffer): Promise<void> => {
+    const receivedAt = new Date();
+
     try {
         const rawPayload = message.toString();
 
         console.log(`[gateway] Received message from ${topic}`);
 
-        const parsedPayload = JSON.parse(rawPayload);
-
-        const telemetry = parseGatewayEvent(parsedPayload);
+        const telemetry = receiveEvent(topic, rawPayload, receivedAt);
 
         // Hot path: publish immediately, concurrently with persistence.
         const published = publishTelemetry(telemetry);
