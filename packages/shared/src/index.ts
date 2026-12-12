@@ -1,12 +1,12 @@
-import { GatewayEventBaseSchema } from "./common";
-import { buildManifest, verifyManifest } from "./manifest";
-import { DeviceSchemas, DeviceType } from "./registry";
+import { GatewayEventBaseSchema } from "./common.js";
+import { buildManifest, verifyManifest } from "./manifest.js";
+import { DeviceSchemas, DeviceType } from "./registry.js";
 
-export * from "./alert";
-export * from "./gold";
-export * from "./manifest";
-export * from "./registry";
-export * from "./silver";
+export * from "./alert.js";
+export * from "./gold.js";
+export * from "./manifest.js";
+export * from "./registry.js";
+export * from "./silver.js";
 
 export const parseGatewayEvent = (input: unknown) => {
     const baseEvent = GatewayEventBaseSchema.parse(input);

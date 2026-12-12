@@ -81,7 +81,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
 | Device Simulator (temperature/humidity over MQTT) | `devices/simulator` | Built |
 | Shared data contracts and manifest | `packages/shared` | Built |
 | Stream Processor (Bronze to Silver, Java and Spring Boot) | `apps/stream-processor` | Built (T-07, T-08) |
-| Hot-path Alerting (Kafka consumer, threshold rules, console/webhook notifiers) | `apps/alerting` | Built; not yet run against live Kafka |
+| Hot-path Alerting (Kafka consumer, threshold rules, console/webhook notifiers) | `apps/alerting` | Built (T-04) |
 | Kafka, MinIO, Mosquitto, PostgreSQL | `infrastructure/` | Built |
 | Device, Alert and Analytics services (gRPC) | not yet created | Planned |
 | GraphQL BFF and React client | not yet created | Planned |
@@ -150,10 +150,13 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
     pnpm aggregate:gold 2026-11-03
     ```
     Without a date it aggregates yesterday (UTC). Running a day again replaces its output, which also picks up late events.
-5. **Build the workspace:**
+5. **Build the workspace and run the built services:**
     ```bash
     pnpm -r build
+    pnpm --filter @iotflow/gateway start
+    pnpm --filter @iotflow/alerting start
     ```
+    Built services use the compiled `packages/shared`, so run the whole build again after changing it. The `dev` scripts read its TypeScript source and need no build.
 6. **Test the stream processor and the data pipeline** (needs no running infrastructure):
     ```bash
     pnpm --filter @iotflow/stream-processor test

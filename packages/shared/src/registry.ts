@@ -4,7 +4,7 @@ import {
     MotionSchema,
     PowerMeterSchema,
     TemperatureHumiditySchema,
-} from "./individualSchemas";
+} from "./individualSchemas.js";
 
 export const DeviceSchemas = {
     temperature_humidity: TemperatureHumiditySchema,
