@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package iotflow.device.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/iMichael02/iotflow/packages/proto/gen/go/iotflow/device/v1;devicev1";
+
+// Serves the digital twin of every device, and sends commands to devices.
+//
+// A device appears once the service has received telemetry from it. Its twin holds the newest reading by
+// recorded time, so a late or repeated reading never replaces a newer one.
+service DeviceService {
+  // Lists devices with their latest known state, ordered by device ID.
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+
+  // Returns one device with its latest known state.
+  //
+  // Errors: NOT_FOUND if no telemetry has been received from the device.
+  rpc GetDevice(GetDeviceRequest) returns (GetDeviceResponse);
+
+  // Sends a command to a device and waits for its answer.
+  //
+  // Errors: NOT_FOUND for an unknown device, INVALID_ARGUMENT if no command is set, DEADLINE_EXCEEDED if the
+  // device does not answer within the service's command timeout or the caller's deadline, whichever is sooner.
+  // A device that answers with a failure is not an error: the response has status COMMAND_STATUS_FAILED.
+  rpc SendCommand(SendCommandRequest) returns (SendCommandResponse);
+}
+
+// The kind of device, which decides the shape of its state and the commands it accepts.
+enum DeviceType {
+  DEVICE_TYPE_UNSPECIFIED = 0;
+  DEVICE_TYPE_TEMPERATURE_HUMIDITY = 1;
+  DEVICE_TYPE_MOTION = 2;
+  DEVICE_TYPE_DOOR = 3;
+  DEVICE_TYPE_POWER_METER = 4;
+}
+
+// The digital twin of one device: its latest known reading.
+message Device {
+  string device_id = 1;
+  DeviceType device_type = 2;
+  // When the device took the reading.
+  google.protobuf.Timestamp recorded_at = 3;
+  // When the gateway received the reading.
+  google.protobuf.Timestamp received_at = 4;
+
+  // The reading itself. Set to the field that matches device_type.
+  oneof state {
+    TemperatureHumidityState temperature_humidity = 5;
+    MotionState motion = 6;
+    DoorState door = 7;
+    PowerMeterState power_meter = 8;
+  }
+}
+
+// Reading of a temperature and humidity sensor.
+message TemperatureHumidityState {
+  // Degrees Celsius.
+  double temperature = 1;
+  // Relative humidity, 0 to 100.
+  double humidity = 2;
+}
+
+// Reading of a motion sensor.
+message MotionState {
+  bool detected = 1;
+}
+
+// Position of a door.
+enum DoorPosition {
+  DOOR_POSITION_UNSPECIFIED = 0;
+  DOOR_POSITION_OPEN = 1;
+  DOOR_POSITION_CLOSED = 2;
+}
+
+// Reading of a door sensor.
+message DoorState {
+  DoorPosition position = 1;
+}
+
+// Reading of a power meter.
+message PowerMeterState {
+  // Volts.
+  double voltage = 1;
+  // Amperes.
+  double current = 2;
+  // Watts.
+  double watts = 3;
+}
+
+message ListDevicesRequest {
+  // Maximum number of devices to return: 50 when unset, at most 500.
+  int32 page_size = 1;
+  // next_page_token of the previous response, to get the next page.
+  string page_token = 2;
+}
+
+message ListDevicesResponse {
+  repeated Device devices = 1;
+  // Pass as page_token to get the next page. Empty on the last page.
+  string next_page_token = 2;
+}
+
+message GetDeviceRequest {
+  string device_id = 1;
+}
+
+message GetDeviceResponse {
+  Device device = 1;
+}
+
+message SendCommandRequest {
+  string device_id = 1;
+
+  // The command to send. Exactly one must be set.
+  oneof command {
+    SetPower set_power = 2;
+  }
+}
+
+// Switches a device on or off. Accepted by every device type.
+message SetPower {
+  bool on = 1;
+}
+
+// How a device answered a command.
+enum CommandStatus {
+  COMMAND_STATUS_UNSPECIFIED = 0;
+  COMMAND_STATUS_SUCCEEDED = 1;
+  COMMAND_STATUS_FAILED = 2;
+}
+
+message SendCommandResponse {
+  // ID of the command sent, also found in the logs of the gateway and the device.
+  string command_id = 1;
+  CommandStatus status = 2;
+  // The device's explanation, usually set only when status is COMMAND_STATUS_FAILED.
+  string message = 3;
+  // When the device answered.
+  google.protobuf.Timestamp responded_at = 4;
+}

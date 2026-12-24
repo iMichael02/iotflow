@@ -1,0 +1,12 @@
+{
+    "name": "@iotflow/device-service",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Digital twin of every device and device commands, served over gRPC (Go)",
+    "scripts": {
+        "build": "go build -o bin/device-service ./cmd/device-service",
+        "dev": "go run ./cmd/device-service",
+        "start": "./bin/device-service",
+        "test": "go vet ./... && go test ./..."
+    }
+}

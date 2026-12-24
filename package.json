@@ -6,6 +6,8 @@
     "scripts": {
         "dev:gateway": "pnpm --filter @iotflow/gateway dev",
         "dev:alerting": "pnpm --filter @iotflow/alerting dev",
+        "dev:device-service": "pnpm --filter @iotflow/device-service dev",
+        "proto:generate": "pnpm --filter @iotflow/proto generate",
         "dev:stream-processor": "pnpm --filter @iotflow/stream-processor dev",
         "aggregate:gold": "pnpm --filter @iotflow/data-pipeline start",
         "dev:simulator": "pnpm --filter @iotflow/device-simulator dev",

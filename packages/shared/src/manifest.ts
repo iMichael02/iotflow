@@ -101,6 +101,57 @@ export const verifyManifest = (
     }
 };
 
+/**
+ * Manifest header of a command or a command response. The checksum covers the
+ * command's params, or the response's result.
+ */
+export const CommandManifestSchema = z.object({
+    schemaVersion: z.string().min(1),
+
+    commandId: z.uuid(),
+    deviceId: z.string().min(1),
+
+    integrity: IntegritySchema,
+});
+
+export type CommandManifest = z.infer<typeof CommandManifestSchema>;
+
+export const buildCommandManifest = (
+    source: { commandId: string; deviceId: string },
+    payload: unknown,
+): CommandManifest => ({
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    commandId: source.commandId,
+    deviceId: source.deviceId,
+    integrity: {
+        algorithm: "sha256",
+        checksum: computeChecksum(payload),
+    },
+});
+
+/** Like {@link verifyManifest}, for a command or a command response. */
+export const verifyCommandManifest = (
+    manifest: CommandManifest,
+    source: { commandId: string; deviceId: string },
+    payload: unknown,
+): void => {
+    if (!SUPPORTED_SCHEMA_VERSIONS.includes(manifest.schemaVersion)) {
+        throw new Error(
+            `Unsupported manifest schema version: ${manifest.schemaVersion}`,
+        );
+    }
+
+    for (const field of ["commandId", "deviceId"] as const) {
+        if (manifest[field] !== source[field]) {
+            throw new Error(`Manifest ${field} does not match message`);
+        }
+    }
+
+    if (manifest.integrity.checksum !== computeChecksum(payload)) {
+        throw new Error("Manifest checksum does not match payload");
+    }
+};
+
 /** Resolves the payload schema a manifest declares, so consumers need no manual configuration. */
 export const resolveManifestSchema = (manifest: Manifest) => {
     if (!SUPPORTED_SCHEMA_VERSIONS.includes(manifest.schemaVersion)) {

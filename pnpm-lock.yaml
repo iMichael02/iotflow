@@ -237,6 +237,8 @@ importers:
 
   apps/data-pipeline: {}
 
+  apps/device-service: {}
+
   apps/gateway:
     dependencies:
       '@aws-sdk/client-s3':
@@ -309,6 +311,8 @@ importers:
       typescript:
         specifier: ^7.0.0
         version: 7.0.2
+
+  packages/proto: {}
 
   packages/shared:
     dependencies:

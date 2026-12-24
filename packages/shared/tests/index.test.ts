@@ -10,6 +10,13 @@ import {
     SILVER_SCHEMA_VERSION,
     TELEMETRY_RECORD_MEASUREMENTS,
     TelemetryRecordSchema,
+    buildCommandManifest,
+    commandResponseTopic,
+    commandTopic,
+    deviceIdFromTopic,
+    isCommandExpired,
+    parseCommandResponse,
+    parseDeviceCommand,
 } from "../src/index";
 
 const recordedAt = "2026-11-03T08:00:00.000Z";
@@ -168,5 +175,120 @@ describe("silver contract", () => {
         for (const field of TELEMETRY_RECORD_MEASUREMENTS) {
             expect(telemetryModel).toMatch(new RegExp(`^\\s+${field}\\s`, "m"));
         }
+    });
+});
+
+describe("device commands", () => {
+    const command = (overrides: Record<string, unknown> = {}) => ({
+        commandId: "6f1c2a4e-8a3b-4c5d-9e0f-1a2b3c4d5e6f",
+        deviceId: "dev-1",
+        deviceType: "temperature_humidity",
+        command: "set_power",
+        params: { on: false },
+        issuedAt: "2026-11-03T08:00:00.000Z",
+        expiresAt: "2026-11-03T08:00:30.000Z",
+        ...overrides,
+    });
+
+    it.each(Object.keys(DeviceSchemas))("accepts set_power for %s and injects a manifest", (deviceType) => {
+        const result = parseDeviceCommand(command({ deviceType }));
+
+        expect(result.params).toEqual({ on: false });
+        expect(result.manifest).toMatchObject({
+            schemaVersion: CURRENT_SCHEMA_VERSION,
+            commandId: command().commandId,
+            deviceId: "dev-1",
+            integrity: { algorithm: "sha256" },
+        });
+    });
+
+    it("accepts a valid sender-supplied manifest", () => {
+        const manifest = buildCommandManifest(command(), command().params);
+
+        expect(parseDeviceCommand({ ...command(), manifest }).manifest).toEqual(manifest);
+    });
+
+    it("rejects params that do not match the manifest checksum", () => {
+        const manifest = buildCommandManifest(command(), command().params);
+
+        expect(() => parseDeviceCommand({ ...command({ params: { on: true } }), manifest })).toThrow("checksum");
+    });
+
+    it("rejects a manifest for another command", () => {
+        const manifest = buildCommandManifest(
+            { ...command(), commandId: "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a" },
+            command().params,
+        );
+
+        expect(() => parseDeviceCommand({ ...command(), manifest })).toThrow("commandId");
+    });
+
+    it("rejects a command the device type does not support", () => {
+        expect(() => parseDeviceCommand(command({ command: "self_destruct" }))).toThrow(
+            "Unsupported command for temperature_humidity: self_destruct",
+        );
+    });
+
+    it("rejects an unsupported device type", () => {
+        expect(() => parseDeviceCommand(command({ deviceType: "toaster" }))).toThrow("Unsupported device type");
+    });
+
+    it("rejects invalid params", () => {
+        expect(() => parseDeviceCommand(command({ params: { on: "no" } }))).toThrow();
+    });
+
+    it("rejects a command that expires before it is issued", () => {
+        expect(() => parseDeviceCommand(command({ expiresAt: "2026-11-03T07:59:59.000Z" }))).toThrow("expiresAt");
+    });
+
+    it("reports whether a command has expired", () => {
+        const parsed = parseDeviceCommand(command());
+
+        expect(isCommandExpired(parsed, new Date("2026-11-03T08:00:29.999Z"))).toBe(false);
+        expect(isCommandExpired(parsed, new Date("2026-11-03T08:00:30.000Z"))).toBe(true);
+    });
+});
+
+describe("command responses", () => {
+    const response = (overrides: Record<string, unknown> = {}) => ({
+        commandId: "6f1c2a4e-8a3b-4c5d-9e0f-1a2b3c4d5e6f",
+        deviceId: "dev-1",
+        result: { status: "succeeded" },
+        respondedAt: "2026-11-03T08:00:01.000Z",
+        ...overrides,
+    });
+
+    it("parses a response and injects a manifest", () => {
+        const result = parseCommandResponse(response());
+
+        expect(result.result).toEqual({ status: "succeeded" });
+        expect(result.manifest.commandId).toBe(response().commandId);
+    });
+
+    it("keeps a failure message", () => {
+        const result = parseCommandResponse(response({ result: { status: "failed", message: "relay stuck" } }));
+
+        expect(result.result).toEqual({ status: "failed", message: "relay stuck" });
+    });
+
+    it("rejects a tampered result", () => {
+        const manifest = buildCommandManifest(response(), response().result);
+
+        expect(() =>
+            parseCommandResponse({ ...response({ result: { status: "failed" } }), manifest }),
+        ).toThrow("checksum");
+    });
+
+    it("rejects an unknown status", () => {
+        expect(() => parseCommandResponse(response({ result: { status: "maybe" } }))).toThrow();
+    });
+});
+
+describe("command topics", () => {
+    it("builds and reads the per-device MQTT topics", () => {
+        expect(commandTopic("dev-1")).toBe("iotflow/devices/dev-1/commands");
+        expect(commandResponseTopic("dev-1")).toBe("iotflow/devices/dev-1/command-responses");
+        expect(deviceIdFromTopic("iotflow/devices/dev-1/command-responses")).toBe("dev-1");
+        expect(deviceIdFromTopic("elsewhere/dev-1")).toBeUndefined();
     });
 });
