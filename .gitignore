@@ -4,5 +4,6 @@
 *.log
 target/
 dist/
+bin/
 .venv/
 __pycache__/

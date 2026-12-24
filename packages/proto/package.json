@@ -1,0 +1,11 @@
+{
+    "name": "@iotflow/proto",
+    "version": "0.1.0",
+    "private": true,
+    "description": "gRPC API definitions shared by all gRPC services, with generated Go code and API documentation",
+    "scripts": {
+        "generate": "go tool -modfile=tools/buf/go.mod buf generate",
+        "lint": "go tool -modfile=tools/buf/go.mod buf lint",
+        "test": "go tool -modfile=tools/buf/go.mod buf lint && go build ./... && go vet ./..."
+    }
+}

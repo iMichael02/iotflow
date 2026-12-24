@@ -3,10 +3,15 @@ import "dotenv/config";
 export const config = {
     mqttBrokerUrl: process.env.MQTT_BROKER_URL ?? "mqtt://localhost:1883",
     mqttTopic: process.env.MQTT_TOPIC ?? "iotflow/devices/+/telemetry",
+    mqttCommandResponseTopic:
+        process.env.MQTT_COMMAND_RESPONSE_TOPIC ?? "iotflow/devices/+/command-responses",
 
     kafka: {
         brokers: (process.env.KAFKA_BROKERS ?? "localhost:9092").split(","),
         topic: process.env.KAFKA_TOPIC ?? "iotflow.telemetry",
+        commandTopic: process.env.KAFKA_COMMAND_TOPIC ?? "iotflow.commands",
+        commandResponseTopic: process.env.KAFKA_COMMAND_RESPONSE_TOPIC ?? "iotflow.command-responses",
+        groupId: process.env.KAFKA_GROUP_ID ?? "iotflow-gateway",
     },
 
     minio: {

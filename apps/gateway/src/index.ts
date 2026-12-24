@@ -2,9 +2,16 @@ import mqtt from "mqtt";
 import { randomUUID } from "crypto";
 
 import { config } from "./config.js";
+import { forwardCommand, receiveCommandResponse } from "./lib/commands.js";
 import { receiveEvent } from "./lib/receive.js";
 import { saveTelemetry, ensureBronzeBucket } from "./services/telemetry.js";
-import { connectKafka, publishTelemetry, disconnectKafka } from "./services/kafka.js";
+import {
+    connectKafka,
+    consumeCommands,
+    disconnectKafka,
+    publishCommandResponse,
+    publishTelemetry,
+} from "./services/kafka.js";
 import { prisma } from "./lib/prisma.js";
 
 const client = mqtt.connect(config.mqttBrokerUrl, {
@@ -21,6 +28,8 @@ const start = async () => {
 
         await connectKafka();
 
+        await consumeCommands(handleCommand, () => shutdown(1));
+
         console.log("[gateway] Bronze bucket ready");
     } catch (error) {
         console.error("[gateway] Failed to start gateway", error);
@@ -35,22 +44,25 @@ const connectMqtt = () => {
             `[gateway] Connected to MQTT broker: ${config.mqttBrokerUrl}`,
         );
 
-        client.subscribe(config.mqttTopic, (error) => {
-            if (error) {
-                console.error(
-                    `[gateway] Failed to subscribe to ${config.mqttTopic}`,
-                    error,
-                );
+        for (const topic of [config.mqttTopic, config.mqttCommandResponseTopic]) {
+            client.subscribe(topic, { qos: 1 }, (error) => {
+                if (error) {
+                    console.error(`[gateway] Failed to subscribe to ${topic}`, error);
 
-                return;
-            }
+                    return;
+                }
 
-            console.log(`[gateway] Subscribed to: ${config.mqttTopic}`);
-        });
+                console.log(`[gateway] Subscribed to: ${topic}`);
+            });
+        }
     });
 
     client.on("message", async (topic, message) => {
-        await handleMessage(topic, message);
+        if (topic.endsWith("/command-responses")) {
+            await handleCommandResponse(topic, message);
+        } else {
+            await handleMessage(topic, message);
+        }
     });
 
     client.on("error", (error) => {
@@ -84,6 +96,32 @@ const handleMessage = async (topic: string, message: Buffer): Promise<void> => {
         });
     }
 };
+/** Command from the Device service (Kafka) to the device (MQTT). */
+const handleCommand = async (raw: string): Promise<void> => {
+    try {
+        const { topic, payload } = forwardCommand(raw, new Date());
+
+        await client.publishAsync(topic, payload, { qos: 1 });
+
+        console.log(`[gateway] Forwarded command to ${topic}`);
+    } catch (error) {
+        console.error("[gateway] Dropped command", { command: raw, error });
+    }
+};
+
+/** Device's answer (MQTT) back to the Device service (Kafka). */
+const handleCommandResponse = async (topic: string, message: Buffer): Promise<void> => {
+    try {
+        const response = receiveCommandResponse(topic, message.toString());
+
+        await publishCommandResponse(response);
+
+        console.log(`[gateway] Returned response to command ${response.commandId}`);
+    } catch (error) {
+        console.error("[gateway] Dropped command response", { topic, payload: message.toString(), error });
+    }
+};
+
 const shutdown = async (exitCode = 0) => {
     console.log("[gateway] Shutting down...");
 

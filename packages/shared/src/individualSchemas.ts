@@ -5,6 +5,11 @@ export const TemperatureHumiditySchema = z.object({
     humidity: z.number().min(0).max(100),
 });
 
+/** Params of the set_power command: switch the device on or off. */
+export const SetPowerParamsSchema = z.object({
+    on: z.boolean(),
+});
+
 export const MotionSchema = z.object({
     detected: z.boolean(),
 });
