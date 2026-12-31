@@ -1,3 +1,25 @@
+name: iotflow
+
+# Local development only: the passwords below are not for any real deployment.
+#
+#   Infrastructure only (run the apps on the host): docker compose up -d --wait mqtt kafka minio postgres
+#   Everything:                                     docker compose up -d --build --wait
+#   Add the device simulator:                       docker compose --profile simulator up -d --build
+#   Aggregate a day of Silver into Gold:            docker compose run --rm data-pipeline [YYYY-MM-DD]
+
+x-minio-env: &minio-env
+    MINIO_ENDPOINT: minio
+    MINIO_PORT: "9000"
+    MINIO_REGION: us-east-1
+    MINIO_ACCESS_KEY: minioadmin
+    MINIO_SECRET_KEY: minioadminpassword
+
+x-app: &app
+    restart: unless-stopped
+    init: true
+    networks:
+        - iotflow-network
+
 services:
     mqtt:
         image: eclipse-mosquitto:2
@@ -9,6 +31,11 @@ services:
             - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
             - mosquitto_data:/mosquitto/data
             - mosquitto_log:/mosquitto/log
+        healthcheck:
+            test: ["CMD", "mosquitto_sub", "-h", "localhost", "-t", "healthcheck", "-E", "-W", "3"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
         networks:
             - iotflow-network
 
@@ -20,12 +47,19 @@ services:
         environment:
             - KAFKA_CFG_NODE_ID=1
             - KAFKA_CFG_PROCESS_ROLES=controller,broker
-            - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
-            - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+            # PLAINTEXT (9092) is for apps on the host, INTERNAL (29092) for containers on iotflow-network.
+            - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,INTERNAL://:29092
+            - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
             - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
             - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
-            - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
-            - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+            - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+            - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=INTERNAL
+        healthcheck:
+            test: ["CMD", "kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+            interval: 10s
+            timeout: 10s
+            retries: 10
+            start_period: 20s
         networks:
             - iotflow-network
 
@@ -43,6 +77,11 @@ services:
             MINIO_BROWSER: "on"
         volumes:
             - minio_data:/bitnami/minio/data
+        healthcheck:
+            test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
         networks:
             - iotflow-network
 
@@ -66,12 +105,105 @@ services:
         networks:
             - iotflow-network
 
+    gateway:
+        <<: *app
+        build:
+            context: ..
+            dockerfile: apps/gateway/Dockerfile
+        image: iotflow/gateway
+        container_name: iotflow-gateway
+        environment:
+            <<: *minio-env
+            MQTT_BROKER_URL: mqtt://mqtt:1883
+            KAFKA_BROKERS: kafka:29092
+            DATABASE_URL: postgresql://iotflow:iotflow_password@postgres:5432/iotflow?schema=public
+            MINIO_BUCKET: bronze
+        depends_on:
+            mqtt: { condition: service_healthy }
+            kafka: { condition: service_healthy }
+            minio: { condition: service_healthy }
+            postgres: { condition: service_healthy }
+
+    alerting:
+        <<: *app
+        build:
+            context: ..
+            dockerfile: apps/alerting/Dockerfile
+        image: iotflow/alerting
+        container_name: iotflow-alerting
+        environment:
+            KAFKA_BROKERS: kafka:29092
+        depends_on:
+            kafka: { condition: service_healthy }
+
+    stream-processor:
+        <<: *app
+        build:
+            context: ..
+            dockerfile: apps/stream-processor/Dockerfile
+        image: iotflow/stream-processor
+        container_name: iotflow-stream-processor
+        environment:
+            <<: *minio-env
+            KAFKA_BROKERS: kafka:29092
+            MINIO_SILVER_BUCKET: silver
+        depends_on:
+            kafka: { condition: service_healthy }
+            minio: { condition: service_healthy }
+
+    device-service:
+        <<: *app
+        build:
+            context: ..
+            dockerfile: apps/device-service/Dockerfile
+        image: iotflow/device-service
+        container_name: iotflow-device-service
+        ports:
+            - "50051:50051"
+        environment:
+            KAFKA_BROKERS: kafka:29092
+            DATABASE_URL: postgres://iotflow:iotflow_password@postgres:5432/iotflow
+        depends_on:
+            kafka: { condition: service_healthy }
+            postgres: { condition: service_healthy }
+
+    # One-off job, not a server: docker compose run --rm data-pipeline [YYYY-MM-DD]
+    data-pipeline:
+        build:
+            context: ..
+            dockerfile: apps/data-pipeline/Dockerfile
+        image: iotflow/data-pipeline
+        profiles: [jobs]
+        environment:
+            <<: *minio-env
+            MINIO_SILVER_BUCKET: silver
+            MINIO_GOLD_BUCKET: gold
+        depends_on:
+            minio: { condition: service_healthy }
+        networks:
+            - iotflow-network
+
+    simulator:
+        <<: *app
+        build:
+            context: ..
+            dockerfile: devices/simulator/Dockerfile
+        image: iotflow/simulator
+        container_name: iotflow-simulator
+        profiles: [simulator]
+        environment:
+            MQTT_BROKER_URL: mqtt://mqtt:1883
+            DEVICE_ID: ${SIMULATOR_DEVICE_ID:-sim-temp-humidity-001}
+            SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-5000}
+            SIMULATOR_FORCE_ALERT: ${SIMULATOR_FORCE_ALERT:-false}
+        depends_on:
+            mqtt: { condition: service_healthy }
+
 volumes:
     mosquitto_data:
     mosquitto_log:
     postgres_data:
     minio_data:
-    kafka_data:
 
 networks:
     iotflow-network:

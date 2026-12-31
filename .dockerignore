@@ -1,0 +1,17 @@
+# Keep build contexts small and free of secrets and local build output.
+.git
+.claude
+.vscode
+docs
+**/node_modules
+**/dist
+**/bin
+**/target
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+devices/esp32

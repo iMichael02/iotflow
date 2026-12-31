@@ -85,6 +85,7 @@ Status legend: `[built]` exists in the repo today, `[partial]` started, `[planne
 | Stream Processor (Bronze to Silver, Java and Spring Boot) | `apps/stream-processor` | Built (T-07, T-08) |
 | Hot-path Alerting (Kafka consumer, threshold rules, console/webhook notifiers) | `apps/alerting` | Built (T-04) |
 | Kafka, MinIO, Mosquitto, PostgreSQL | `infrastructure/` | Built |
+| Container images and Docker Compose setup for every service | `infrastructure/`, each service's `Dockerfile` | Built (T-17) |
 | Device service (digital twin and device commands, Go, gRPC) | `apps/device-service` | Built (T-05) |
 | gRPC API definitions and generated documentation | `packages/proto` | Built (T-05) |
 | Alert and Analytics services (gRPC) | not yet created | Planned |
@@ -128,45 +129,83 @@ Development follows the **"Tracer Bullets"** methodology. We focus on implementi
 
 ## 🛠 Getting Started
 
-### Prerequisites
+### Run everything in Docker
+
+The only requirement is [Docker](https://docs.docker.com/get-docker/) with Compose v2 (and pnpm, for the shortcuts below; each one is a plain `docker compose -f infrastructure/docker-compose.yml …` command).
+
+```bash
+pnpm docker:up                      # build the images, start the infrastructure and every service, wait until healthy
+pnpm docker:simulator               # add a simulated device (optional)
+pnpm docker:aggregate-gold 2026-11-03   # aggregate one day of Silver into Gold, then exit
+pnpm docker:logs                    # follow the logs
+pnpm docker:down                    # stop and remove the containers (data volumes are kept)
+```
+
+| Service | Kind | Reachable from the host |
+| --- | --- | --- |
+| Mosquitto, Kafka, MinIO, PostgreSQL | Infrastructure | `localhost:1883`, `localhost:9092`, `localhost:9000` (console `9091`), `localhost:5432` |
+| Gateway, alerting, stream processor | Long-running, restarted if they fail | – |
+| Device service | Long-running, restarted if it fails | gRPC on `localhost:50051` |
+| Simulator | Optional (profile `simulator`) | – |
+| Data pipeline | One-off job (profile `jobs`) | – |
+
+Inside Docker the services reach each other by service name (`kafka:29092`, `mqtt`, `minio`, `postgres`), and each one starts only after the infrastructure it needs is healthy. The gateway applies its database migrations on every start. The simulator reads `SIMULATOR_DEVICE_ID`, `SIMULATOR_INTERVAL_MS` and `SIMULATOR_FORCE_ALERT` from your shell or an `infrastructure/.env` file.
+
+The passwords in `infrastructure/docker-compose.yml` are for local development only.
+
+**Run the Gold job on a schedule.** It aggregates yesterday (UTC) when given no date, and running a day again replaces its output, so a daily cron entry is enough:
+
+```cron
+30 0 * * * cd /path/to/iotflow && docker compose -f infrastructure/docker-compose.yml run --rm data-pipeline
+```
+
+### Develop a service on your machine
+
+Run the infrastructure (or the whole stack) in Docker, and the service you are changing on your machine in watch mode. Apps on your machine reach the containers through `localhost`, as in each service's `.env.example`. Stop that service's container first so that two copies don't share its work: for example `docker compose -f infrastructure/docker-compose.yml stop gateway`.
+
+Prerequisites for running services on your machine:
 
 - [pnpm](https://pnpm.io/) (version 11.23.0+)
-- Docker/Kubernetes (for local Kafka and MinIO instances)
 - JDK 21 (for the stream processor; Maven is downloaded by its wrapper)
 - [uv](https://docs.astral.sh/uv/) (for the data pipeline; it installs Python and the dependencies)
 - [Go](https://go.dev/dl/) 1.26 or newer for the Device service, 1.26.7 or newer to regenerate gRPC code
 
-### Running the Project
-
-1. **Install dependencies:**
+1. **Start the infrastructure and install dependencies:**
     ```bash
+    pnpm docker:infra
     pnpm install
     ```
-2. **Run the development gateway:**
+2. **Apply the gateway's database migrations** (the gateway's container does this itself):
+    ```bash
+    pnpm --filter @iotflow/gateway exec prisma migrate deploy
+    ```
+3. **Run the development gateway:**
     ```bash
     pnpm dev:gateway
     ```
-3. **Run the stream processor** (configuration: `apps/stream-processor/.env.example`):
+4. **Run the stream processor** (configuration: `apps/stream-processor/.env.example`):
     ```bash
     pnpm dev:stream-processor
     ```
-4. **Aggregate a day of Silver data into Gold** (configuration: `apps/data-pipeline/.env.example`):
+5. **Aggregate a day of Silver data into Gold** (configuration: `apps/data-pipeline/.env.example`):
     ```bash
     pnpm aggregate:gold 2026-11-03
     ```
     Without a date it aggregates yesterday (UTC). Running a day again replaces its output, which also picks up late events.
-5. **Build the workspace and run the built services:**
+6. **Build the workspace and run the built services:**
     ```bash
     pnpm -r build
     pnpm --filter @iotflow/gateway start
     pnpm --filter @iotflow/alerting start
     ```
     Built services use the compiled `packages/shared`, so run the whole build again after changing it. The `dev` scripts read its TypeScript source and need no build.
-6. **Test the stream processor and the data pipeline** (needs no running infrastructure):
+7. **Test the stream processor and the data pipeline** (needs no running infrastructure):
     ```bash
     pnpm --filter @iotflow/stream-processor test
     pnpm --filter @iotflow/data-pipeline test
     ```
+
+Each service's `Dockerfile` builds from the repository root, because most of them depend on `packages/shared` or `packages/proto`. After changing one, rebuild with `pnpm docker:build` or `pnpm docker:up`.
 
 ### Device service (digital twin and commands)
 
