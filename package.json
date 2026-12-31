@@ -12,7 +12,14 @@
         "aggregate:gold": "pnpm --filter @iotflow/data-pipeline start",
         "dev:simulator": "pnpm --filter @iotflow/device-simulator dev",
         "build": "pnpm -r build",
-        "typecheck": "pnpm -r typecheck"
+        "typecheck": "pnpm -r typecheck",
+        "docker:up": "docker compose -f infrastructure/docker-compose.yml up -d --build --wait",
+        "docker:infra": "docker compose -f infrastructure/docker-compose.yml up -d --wait mqtt kafka minio postgres",
+        "docker:simulator": "docker compose -f infrastructure/docker-compose.yml --profile simulator up -d --build --wait simulator",
+        "docker:aggregate-gold": "docker compose -f infrastructure/docker-compose.yml run --rm --build data-pipeline",
+        "docker:build": "docker compose -f infrastructure/docker-compose.yml --profile simulator --profile jobs build",
+        "docker:logs": "docker compose -f infrastructure/docker-compose.yml logs -f",
+        "docker:down": "docker compose -f infrastructure/docker-compose.yml --profile simulator down"
     },
     "keywords": [],
     "author": "",
